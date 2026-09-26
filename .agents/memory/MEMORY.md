@@ -1,1 +1,2 @@
 - [Codegen e tipos globais](codegen-types.md) — nomes de schemas podem sombrear tipos nativos; confirme saída do gerador e bibliotecas DOM ao mudar contratos.
+- [Deploy externo e lockfile](external-deploy-checks.md) — build local pode passar com dependências já instaladas mesmo quando o lockfile falha no CI; valide instalação congelada.

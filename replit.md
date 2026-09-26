@@ -4,22 +4,23 @@ Sistema web em português para gerir uma locadora de veículos elétricos, com d
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (requires `PORT`)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
+- `pnpm run build:vercel` — build do frontend e checagem da função Vercel
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
-- A autenticação é provisionada pelo Clerk gerenciado no Replit; não configurar chaves manualmente.
+- Required env: `DATABASE_URL` — external PostgreSQL connection string for production
+- Para Vercel, usar instância Clerk própria, com variáveis definidas em `docs/VERCEL.md`; as chaves gerenciadas pelo Replit são apenas para o ambiente atual.
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
+- pnpm workspaces, Node.js 22+, TypeScript 5.9
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Build: Vite (frontend), esbuild ESM (API de desenvolvimento), função Node.js (Vercel)
 
 ## Where things live
 
@@ -27,6 +28,7 @@ Sistema web em português para gerir uma locadora de veículos elétricos, com d
 - Contrato da API: `lib/api-spec/openapi.yaml`; depois de alterá-lo, execute o codegen.
 - Rotas e permissões: `artifacts/api-server/src/routes/griffo.ts`
 - Persistência: `lib/db/src/schema/griffo.ts`
+- Implantação externa e migração de dados: `vercel.json`, `api/index.ts`, `docs/VERCEL.md`
 
 ## Architecture decisions
 
