@@ -1,22 +1,14 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API do Griffo Rentals
 servers:
   - url: /api
-    description: Base API path
-tags:
-  - name: health
-    description: Health operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
-      tags: [health]
-      summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +16,234 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /griffo/session:
+    get:
+      operationId: getSession
+      responses:
+        "200":
+          description: Sessão
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+  /griffo/records/{resource}:
+    parameters:
+      - name: resource
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Resource"
+    get:
+      operationId: listRecords
+      responses:
+        "200":
+          description: Registros
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GriffoRecord"
+    post:
+      operationId: createRecord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordInput"
+      responses:
+        "201":
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GriffoRecord"
+  /griffo/records/{resource}/{id}:
+    parameters:
+      - name: resource
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Resource"
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    patch:
+      operationId: updateRecord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordInput"
+      responses:
+        "200":
+          description: Atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GriffoRecord"
+    delete:
+      operationId: deleteRecord
+      responses:
+        "204":
+          description: Removido
+  /griffo/dashboard:
+    get:
+      operationId: getDashboard
+      responses:
+        "200":
+          description: Indicadores
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+  /griffo/audit:
+    get:
+      operationId: listAudit
+      responses:
+        "200":
+          description: Histórico
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Audit"
+  /griffo/insights:
+    get:
+      operationId: getInsights
+      responses:
+        "200":
+          description: Análise operacional demonstrativa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Insights"
+  /griffo/users:
+    get:
+      operationId: listUsers
+      responses:
+        "200":
+          description: Usuários e perfis
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamUser"
+  /griffo/users/{id}:
+    patch:
+      operationId: updateUserRole
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoleUpdate"
+      responses:
+        "200":
+          description: Perfil atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamUser"
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
-        status:
-          type: string
-      required:
-        - status
-
+        status: { type: string }
+    Resource:
+      type: string
+      enum: [vehicles, customers, contracts, charges, maintenance, fines, tasks]
+    JsonData:
+      type: object
+      additionalProperties: true
+    RecordInput:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/JsonData"
+    GriffoRecord:
+      type: object
+      required: [id, resource, data, demo, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        resource:
+          $ref: "#/components/schemas/Resource"
+        data:
+          $ref: "#/components/schemas/JsonData"
+        demo: { type: boolean }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+    Session:
+      type: object
+      required: [role, userId]
+      properties:
+        role: { type: string, enum: [administrador, financeiro, operacoes, atendimento] }
+        userId: { type: string }
+    TeamUser:
+      type: object
+      required: [id, userId, role]
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        role: { type: string, enum: [administrador, financeiro, operacoes, atendimento] }
+    RoleUpdate:
+      type: object
+      required: [role]
+      properties:
+        role: { type: string, enum: [administrador, financeiro, operacoes, atendimento] }
+    Dashboard:
+      type: object
+      required: [fleet, rented, available, maintenance, occupancy, weeklyRevenue, monthlyRevenue, overdue, averageTicket, costs, margin, payback]
+      properties:
+        fleet: { type: integer }
+        rented: { type: integer }
+        available: { type: integer }
+        maintenance: { type: integer }
+        occupancy: { type: number }
+        weeklyRevenue: { type: number }
+        monthlyRevenue: { type: number }
+        overdue: { type: number }
+        averageTicket: { type: number }
+        costs: { type: number }
+        margin: { type: number }
+        payback:
+          type: array
+          items:
+            type: object
+            required: [vehicle, months]
+            properties:
+              vehicle: { type: string }
+              months: { type: number }
+    Audit:
+      type: object
+      required: [id, action, resource, recordId, actor, at]
+      properties:
+        id: { type: integer }
+        action: { type: string }
+        resource: { type: string }
+        recordId: { type: integer }
+        actor: { type: string }
+        at: { type: string }
+    Insights:
+      type: object
+      required: [summary, highlights, mode]
+      properties:
+        summary: { type: string }
+        highlights:
+          type: array
+          items: { type: string }
+        mode: { type: string }

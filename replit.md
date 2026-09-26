@@ -1,6 +1,6 @@
-# [Project name]
+# Griffo Rentals
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Sistema web em português para gerir uma locadora de veículos elétricos, com demonstração de 10 carros.
 
 ## Run & Operate
 
@@ -10,6 +10,7 @@ _Replace the heading above with the project's name, and this line with one sente
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
+- A autenticação é provisionada pelo Clerk gerenciado no Replit; não configurar chaves manualmente.
 
 ## Stack
 
@@ -22,23 +23,28 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- Interface e páginas: `artifacts/griffo-rentals/src/`
+- Contrato da API: `lib/api-spec/openapi.yaml`; depois de alterá-lo, execute o codegen.
+- Rotas e permissões: `artifacts/api-server/src/routes/griffo.ts`
+- Persistência: `lib/db/src/schema/griffo.ts`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Toda a operação fica protegida por sessão Clerk; a primeira conta autenticada recebe perfil administrador, e contas posteriores começam como atendimento. Administradores podem atribuir perfis em Configurações.
+- Os registros iniciais são fictícios e identificados como demonstração. Eles podem ser editados, mas não representam dados reais de clientes, pagamentos ou localização.
+- O assistente atual é uma análise determinística dos registros. OpenAI, Asaas, WhatsApp Business, Clicksign/ZapSign e Traccar estão planejados, não conectados.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Painel executivo, frota, clientes/motoristas, contratos, cobranças, manutenção, multas, tarefas, relatórios, auditoria, perfis de acesso e resumo operacional demonstrativo.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Nome oficial: **Griffo Rentals**, com dois F.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Não apresente posições ilustrativas como GPS ao vivo, registros de cobranças como pagamentos processados ou referências textuais como documentos assinados.
 
 ## Pointers
 

@@ -1,0 +1,1 @@
+- [Codegen e tipos globais](codegen-types.md) — nomes de schemas podem sombrear tipos nativos; confirme saída do gerador e bibliotecas DOM ao mudar contratos.
